@@ -1,0 +1,159 @@
+// Consolidated Prisma schema — only user/auth and role-specific profiles
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(uuid())
+  email       String    @unique
+  phoneNumber String    @unique
+  password    String
+  role        UserRole
+  firstName   String?
+  lastName    String?
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+
+  createdByUser User?  @relation("UserCreatedBy", fields: [createdBy], references: [id])
+  createdUsers  User[] @relation("UserCreatedBy")
+
+  doctorProfile  DoctorProfile?
+  wardboyProfile WardboyProfile?
+  adminProfile   AdminProfile?
+  profile        Profile?
+
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model DoctorProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  licenseNumber   String   @unique
+  specialization  String
+  qualifications  String[]
+  experienceYears Int      @default(0)
+  consultationFee Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("doctor_profiles")
+}
+
+model WardboyProfile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  assignedWard String?
+  duties       String[] @default([])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wardboy_profiles")
+}
+
+model AdminProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  permissions Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_profiles")
+}
+
+model Profile {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  avatar          String?
+  bio             String?
+  dateOfBirth     DateTime?
+  gender          Gender?
+  bloodGroup      BloodGroup?
+  address         Json?     // { street, city, state, country, zipCode }
+  emergencyContact Json?    // { name, phoneNumber, relationship }
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  DOCTOR
+  WARD_BOY
+  PATIENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum BloodGroup {
+  A_POSITIVE
+  A_NEGATIVE
+  B_POSITIVE
+  B_NEGATIVE
+  AB_POSITIVE
+  AB_NEGATIVE
+  O_POSITIVE
+  O_NEGATIVE
+}
+
+model Admission {
+  patientId          String   @id
+  registrationNumber String   @unique
+  admissionDate      DateTime
+  patientName        String
+  age                Int
+  dateOfBirth        DateTime
+  sex                Sex
+  address            Json
+  mobile             String   @unique
+  nidNumber          String?
+  nidImageFront      String?
+  nidImageBack       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("admissions")
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}

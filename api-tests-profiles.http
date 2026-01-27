@@ -1,0 +1,63 @@
+### Profile Management API Tests
+
+@baseUrl = http://localhost:3000
+@token = your_jwt_token_here
+
+### Create Profile
+POST {{baseUrl}}/profiles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "avatar": "https://example.com/avatar.jpg",
+  "bio": "Software engineer with a passion for healthcare technology",
+  "dateOfBirth": "1990-01-15",
+  "gender": "MALE",
+  "bloodGroup": "O_POSITIVE",
+  "address": {
+    "street": "123 Main St",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "country": "Bangladesh",
+    "zipCode": "1207"
+  },
+  "emergencyContact": {
+    "name": "John Doe",
+    "phoneNumber": "+8801712345678",
+    "relationship": "Father"
+  }
+}
+
+### Get My Profile
+GET {{baseUrl}}/profiles/me
+Authorization: Bearer {{token}}
+
+### Get Profile by ID
+GET {{baseUrl}}/profiles/{{profileId}}
+Authorization: Bearer {{token}}
+
+### Get Profile by User ID
+GET {{baseUrl}}/profiles/user/{{userId}}
+Authorization: Bearer {{token}}
+
+### Update Profile
+PATCH {{baseUrl}}/profiles/{{profileId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bio": "Updated bio - Full-stack developer specializing in healthcare solutions",
+  "gender": "MALE",
+  "bloodGroup": "O_POSITIVE",
+  "address": {
+    "street": "456 New Street",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "country": "Bangladesh",
+    "zipCode": "1207"
+  }
+}
+
+### Delete Profile
+DELETE {{baseUrl}}/profiles/{{profileId}}
+Authorization: Bearer {{token}}

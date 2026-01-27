@@ -1,0 +1,191 @@
+### Patient Admission Management API Tests
+
+@baseUrl = http://localhost:3000/api
+@token = your_jwt_token_here
+
+### Create Admission
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0001",
+  "admissionDate": "2026-01-26T10:00:00Z",
+  "patientName": "John Doe",
+  "age": 35,
+  "dateOfBirth": "1990-01-15",
+  "sex": "MALE",
+  "address": {
+    "street": "123 Main Street",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "zipCode": "1207",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801712345678",
+  "nidNumber": "1234567890123",
+  "nidImageFront": "/uploads/nid-front.jpg",
+  "nidImageBack": "/uploads/nid-back.jpg"
+}
+
+### Create Admission - Female Patient
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0002",
+  "admissionDate": "2026-01-26T11:30:00Z",
+  "patientName": "Jane Smith",
+  "age": 28,
+  "dateOfBirth": "1997-05-20",
+  "sex": "FEMALE",
+  "address": {
+    "street": "456 Park Avenue",
+    "city": "Chittagong",
+    "state": "Chittagong",
+    "zipCode": "4000",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801812345678"
+}
+
+### Get All Admissions
+GET {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+
+### Get Admission by ID
+@admissionId = uuid-here
+GET {{baseUrl}}/admissions/{{admissionId}}
+Authorization: Bearer {{token}}
+
+### Update Admission
+PUT {{baseUrl}}/admissions/{{admissionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "patientName": "John Doe Updated",
+  "mobile": "+8801712345679",
+  "nidImageFront": "/uploads/nid-front-updated.jpg",
+  "nidImageBack": "/uploads/nid-back-updated.jpg"
+}
+
+### Update Admission - Change Address
+PUT {{baseUrl}}/admissions/{{admissionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "address": {
+    "street": "789 New Street",
+    "city": "Sylhet",
+    "state": "Sylhet",
+    "zipCode": "3100",
+    "country": "Bangladesh"
+  }
+}
+
+### Delete Admission
+DELETE {{baseUrl}}/admissions/{{admissionId}}
+Authorization: Bearer {{token}}
+
+### Test Cases
+
+### 1. Test - Create admission with missing required fields (should fail)
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0003",
+  "patientName": "Test Patient"
+}
+
+### 2. Test - Create admission with duplicate registration number (should fail)
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0001",
+  "admissionDate": "2026-01-26T12:00:00Z",
+  "patientName": "Another Patient",
+  "age": 40,
+  "dateOfBirth": "1985-06-10",
+  "sex": "MALE",
+  "address": {
+    "street": "999 Test St",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "zipCode": "1208",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801912345678"
+}
+
+### 3. Test - Create admission with duplicate mobile (should fail)
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0004",
+  "admissionDate": "2026-01-26T12:00:00Z",
+  "patientName": "Test Patient 2",
+  "age": 30,
+  "dateOfBirth": "1995-03-15",
+  "sex": "FEMALE",
+  "address": {
+    "street": "888 Test Ave",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "zipCode": "1209",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801712345678"
+}
+
+### 4. Test - Invalid sex value (should fail)
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0005",
+  "admissionDate": "2026-01-26T12:00:00Z",
+  "patientName": "Invalid Sex Patient",
+  "age": 25,
+  "dateOfBirth": "2000-08-20",
+  "sex": "INVALID",
+  "address": {
+    "street": "777 Invalid St",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "zipCode": "1210",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801612345678"
+}
+
+### 5. Test - Invalid age (should fail)
+POST {{baseUrl}}/admissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "registrationNumber": "REG-2026-0006",
+  "admissionDate": "2026-01-26T12:00:00Z",
+  "patientName": "Invalid Age Patient",
+  "age": 200,
+  "dateOfBirth": "1800-01-01",
+  "sex": "MALE",
+  "address": {
+    "street": "666 Age St",
+    "city": "Dhaka",
+    "state": "Dhaka",
+    "zipCode": "1211",
+    "country": "Bangladesh"
+  },
+  "mobile": "+8801512345678"
+}

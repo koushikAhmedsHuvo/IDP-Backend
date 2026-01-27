@@ -1,0 +1,182 @@
+### Hospital Management System API Tests
+### Use VS Code REST Client extension to run these requests
+
+@baseUrl = http://localhost:3000/api
+@contentType = application/json
+
+### Health Check
+GET {{baseUrl}}
+
+### ===========================================
+### PATIENTS
+### ===========================================
+
+### Create a new patient
+POST {{baseUrl}}/patients
+Content-Type: {{contentType}}
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "dateOfBirth": "1990-01-15",
+  "gender": "Male",
+  "email": "john.doe@example.com",
+  "phone": "+1234567890",
+  "address": {
+    "street": "123 Main St",
+    "city": "New York",
+    "state": "NY",
+    "zipCode": "10001",
+    "country": "USA"
+  },
+  "emergencyContact": {
+    "name": "Jane Doe",
+    "relationship": "Spouse",
+    "phone": "+1234567891"
+  },
+  "bloodGroup": "O+",
+  "allergies": ["Penicillin", "Peanuts"]
+}
+
+### Get all patients (paginated)
+GET {{baseUrl}}/patients?page=1&limit=10
+
+### Get patient by ID
+@patientId = replace-with-actual-patient-id
+GET {{baseUrl}}/patients/{{patientId}}
+
+### Create another patient
+POST {{baseUrl}}/patients
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "dateOfBirth": "1985-05-20",
+  "gender": "Female",
+  "email": "jane.smith@example.com",
+  "phone": "+1987654321",
+  "address": {
+    "street": "456 Oak Avenue",
+    "city": "Los Angeles",
+    "state": "CA",
+    "zipCode": "90001",
+    "country": "USA"
+  },
+  "emergencyContact": {
+    "name": "John Smith",
+    "relationship": "Brother",
+    "phone": "+1987654322"
+  },
+  "bloodGroup": "A+",
+  "allergies": []
+}
+
+### ===========================================
+### DOCTORS (To be implemented)
+### ===========================================
+
+### Create a new doctor
+# POST {{baseUrl}}/doctors
+# Content-Type: {{contentType}}
+# 
+# {
+#   "licenseNumber": "DOC-2024-001",
+#   "firstName": "Sarah",
+#   "lastName": "Johnson",
+#   "email": "dr.johnson@hospital.com",
+#   "phone": "+1234567890",
+#   "specialization": "Cardiology",
+#   "qualifications": ["MD", "MBBS", "Cardiologist"],
+#   "experienceYears": 15,
+#   "consultationFee": 200.00
+# }
+
+### Get all doctors
+# GET {{baseUrl}}/doctors
+
+### ===========================================
+### APPOINTMENTS (To be implemented)
+### ===========================================
+
+### Schedule an appointment
+# POST {{baseUrl}}/appointments
+# Content-Type: {{contentType}}
+# 
+# {
+#   "patientId": "patient-id-here",
+#   "doctorId": "doctor-id-here",
+#   "scheduledAt": "2024-02-15T10:00:00Z",
+#   "duration": 30,
+#   "reason": "Regular checkup"
+# }
+
+### Get all appointments
+# GET {{baseUrl}}/appointments
+
+### Confirm appointment
+# @appointmentId = replace-with-actual-appointment-id
+# PATCH {{baseUrl}}/appointments/{{appointmentId}}/confirm
+
+### ===========================================
+### BILLING (To be implemented)
+### ===========================================
+
+### Create an invoice
+# POST {{baseUrl}}/billing/invoices
+# Content-Type: {{contentType}}
+# 
+# {
+#   "patientId": "patient-id-here",
+#   "items": [
+#     {
+#       "description": "Consultation Fee",
+#       "quantity": 1,
+#       "unitPrice": 200.00
+#     },
+#     {
+#       "description": "Lab Tests",
+#       "quantity": 3,
+#       "unitPrice": 50.00
+#     }
+#   ],
+#   "taxRate": 0.10,
+#   "dueDate": "2024-03-01"
+# }
+
+### Get invoice by ID
+# @invoiceId = replace-with-actual-invoice-id
+# GET {{baseUrl}}/billing/invoices/{{invoiceId}}
+
+### ===========================================
+### AUTHENTICATION (To be implemented)
+### ===========================================
+
+### Register a new user
+# POST {{baseUrl}}/auth/register
+# Content-Type: {{contentType}}
+# 
+# {
+#   "email": "admin@hospital.com",
+#   "password": "SecurePassword123!",
+#   "firstName": "Admin",
+#   "lastName": "User",
+#   "role": "ADMIN"
+# }
+
+### Login
+# POST {{baseUrl}}/auth/login
+# Content-Type: {{contentType}}
+# 
+# {
+#   "email": "admin@hospital.com",
+#   "password": "SecurePassword123!"
+# }
+
+### Refresh token
+# POST {{baseUrl}}/auth/refresh
+# Content-Type: {{contentType}}
+# 
+# {
+#   "refreshToken": "your-refresh-token-here"
+# }

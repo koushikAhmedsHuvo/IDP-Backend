@@ -1,0 +1,335 @@
+### User Management API Tests
+### Base URL
+@baseUrl = http://localhost:3000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### ============================================
+### AUTHENTICATION (You'll need to implement this first)
+### ============================================
+
+### Login as SuperAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "superadmin@hospital.com",
+  "password": "SuperAdmin@123"
+}
+
+### Login as Admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@hospital.com",
+  "password": "Admin@123"
+}
+
+### ============================================
+### USER MANAGEMENT - ADMIN CREATION
+### ============================================
+
+### Create Admin (SuperAdmin Only)
+POST {{baseUrl}}/users/admin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "admin2@hospital.com",
+  "password": "Admin@123",
+  "firstName": "John",
+  "lastName": "Admin",
+  "phoneNumber": "+1234567899"
+}
+
+### ============================================
+### USER MANAGEMENT - DOCTOR CREATION
+### ============================================
+
+### Create Doctor (Admin/SuperAdmin)
+POST {{baseUrl}}/users/doctor
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "doctor1@hospital.com",
+  "password": "Doctor@123",
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "phoneNumber": "+1234567898",
+  "specialization": "Cardiology",
+  "licenseNumber": "DOC-123456",
+  "qualifications": ["MBBS", "MD", "Cardiology"],
+  "experienceYears": 5,
+  "consultationFee": 500
+}
+
+### Create Another Doctor
+POST {{baseUrl}}/users/doctor
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "doctor2@hospital.com",
+  "password": "Doctor@123",
+  "firstName": "Michael",
+  "lastName": "Johnson",
+  "phoneNumber": "+1234567897",
+  "specialization": "Neurology",
+  "licenseNumber": "DOC-789012",
+  "qualifications": ["MBBS", "MD", "Neurology"],
+  "experienceYears": 10,
+  "consultationFee": 750
+}
+
+### ============================================
+### USER MANAGEMENT - PATIENT CREATION
+### ============================================
+
+### Create Patient (Admin/SuperAdmin)
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "patient1@example.com",
+  "password": "Patient@123",
+  "firstName": "Michael",
+  "lastName": "Brown",
+  "phoneNumber": "+1234567896",
+  "dateOfBirth": "1990-05-15",
+  "gender": "MALE",
+  "bloodGroup": "O_POSITIVE",
+  "allergies": ["Penicillin", "Peanuts"],
+  "address": {
+    "street": "123 Main St",
+    "city": "New York",
+    "state": "NY",
+    "country": "USA",
+    "postalCode": "10001"
+  },
+  "emergencyContact": {
+    "name": "Jane Brown",
+    "relationship": "Spouse",
+    "phone": "+1234567895"
+  }
+}
+
+### Create Another Patient
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "patient2@example.com",
+  "password": "Patient@123",
+  "firstName": "Sarah",
+  "lastName": "Davis",
+  "phoneNumber": "+1234567894",
+  "dateOfBirth": "1985-08-20",
+  "gender": "FEMALE",
+  "bloodGroup": "A_POSITIVE",
+  "allergies": ["Latex"],
+  "address": {
+    "street": "456 Oak Ave",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "USA",
+    "postalCode": "90001"
+  },
+  "emergencyContact": {
+    "name": "Robert Davis",
+    "relationship": "Husband",
+    "phone": "+1234567893"
+  }
+}
+
+### ============================================
+### USER MANAGEMENT - LIST & RETRIEVE
+### ============================================
+
+### Get All Users (with pagination)
+GET {{baseUrl}}/users?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get All Doctors
+GET {{baseUrl}}/users?role=DOCTOR&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get All Patients
+GET {{baseUrl}}/users?role=PATIENT&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get All Admins
+GET {{baseUrl}}/users?role=ADMIN&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get Active Users Only
+GET {{baseUrl}}/users?isActive=true&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Search Users by Name or Email
+GET {{baseUrl}}/users?search=john&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Get User by ID
+@userId = REPLACE_WITH_ACTUAL_USER_ID
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### ============================================
+### USER MANAGEMENT - UPDATE
+### ============================================
+
+### Update User Profile
+PATCH {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "UpdatedFirstName",
+  "lastName": "UpdatedLastName",
+  "phoneNumber": "+1999999999"
+}
+
+### ============================================
+### USER MANAGEMENT - ACTIVATE/DEACTIVATE
+### ============================================
+
+### Activate User
+PATCH {{baseUrl}}/users/{{userId}}/activate
+Authorization: Bearer {{token}}
+
+### Deactivate User
+PATCH {{baseUrl}}/users/{{userId}}/deactivate
+Authorization: Bearer {{token}}
+
+### ============================================
+### USER MANAGEMENT - DELETE
+### ============================================
+
+### Soft Delete User
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### ============================================
+### ERROR SCENARIOS - Testing Validation
+### ============================================
+
+### Test: Duplicate Email
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "patient1@example.com",
+  "password": "Patient@123",
+  "firstName": "Test",
+  "lastName": "User",
+  "phoneNumber": "+1111111111",
+  "dateOfBirth": "1995-01-01",
+  "gender": "MALE",
+  "address": {
+    "street": "Test St",
+    "city": "Test City",
+    "state": "TS",
+    "country": "USA",
+    "postalCode": "00000"
+  },
+  "emergencyContact": {
+    "name": "Test Contact",
+    "relationship": "Friend",
+    "phone": "+1111111112"
+  }
+}
+
+### Test: Invalid Password (too short)
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "newpatient@example.com",
+  "password": "short",
+  "firstName": "Test",
+  "lastName": "User",
+  "phoneNumber": "+2222222222",
+  "dateOfBirth": "1995-01-01",
+  "gender": "MALE",
+  "address": {
+    "street": "Test St",
+    "city": "Test City",
+    "state": "TS",
+    "country": "USA",
+    "postalCode": "00000"
+  },
+  "emergencyContact": {
+    "name": "Test Contact",
+    "relationship": "Friend",
+    "phone": "+2222222223"
+  }
+}
+
+### Test: Invalid Email Format
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "invalidemail",
+  "password": "Patient@123",
+  "firstName": "Test",
+  "lastName": "User",
+  "phoneNumber": "+3333333333",
+  "dateOfBirth": "1995-01-01",
+  "gender": "MALE",
+  "address": {
+    "street": "Test St",
+    "city": "Test City",
+    "state": "TS",
+    "country": "USA",
+    "postalCode": "00000"
+  },
+  "emergencyContact": {
+    "name": "Test Contact",
+    "relationship": "Friend",
+    "phone": "+3333333334"
+  }
+}
+
+### Test: Duplicate Phone Number
+POST {{baseUrl}}/users/patient
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "unique@example.com",
+  "password": "Patient@123",
+  "firstName": "Test",
+  "lastName": "User",
+  "phoneNumber": "+1234567896",
+  "dateOfBirth": "1995-01-01",
+  "gender": "MALE",
+  "address": {
+    "street": "Test St",
+    "city": "Test City",
+    "state": "TS",
+    "country": "USA",
+    "postalCode": "00000"
+  },
+  "emergencyContact": {
+    "name": "Test Contact",
+    "relationship": "Friend",
+    "phone": "+4444444444"
+  }
+}
+
+### ============================================
+### NOTES
+### ============================================
+# 1. Replace {{token}} with actual JWT token from login
+# 2. Replace {{userId}} with actual user ID from GET requests
+# 3. All timestamps are in UTC
+# 4. Soft deleted users are not returned in normal queries
+# 5. Email and phone numbers must be unique
+# 6. Password requirements: 8+ chars, uppercase, lowercase, number
