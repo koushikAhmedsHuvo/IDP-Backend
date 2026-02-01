@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@shared/infrastructure/database/prisma.service';
 import { UsersModule } from '@modules/users/users.module';
+import { TwoFactorModule } from '@modules/two-factor/two-factor.module';
 import { AuthService } from './auth.service';
 import { AuthController } from './presentation/http/auth.controller';
 import { USER_REPOSITORY } from '@modules/users/domain/repositories/user.repository.interface';
@@ -17,6 +18,7 @@ import { USER_REPOSITORY } from '@modules/users/domain/repositories/user.reposit
       }),
     }),
     UsersModule,
+    TwoFactorModule,
   ],
   controllers: [AuthController],
   providers: [PrismaService, AuthService],

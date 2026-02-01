@@ -31,7 +31,9 @@ model User {
   adminProfile   AdminProfile?
   profile        Profile?
 
-  refreshTokens RefreshToken[]
+  refreshTokens      RefreshToken[]
+  twoFactorSettings  TwoFactorSettings[]
+  twoFactorOtps      TwoFactorOtp[]
 
   @@map("users")
 }
@@ -156,4 +158,48 @@ enum Sex {
   MALE
   FEMALE
   OTHER
+}
+
+model TwoFactorOtp {
+  id         String   @id @default(uuid())
+  userId     String?  // optional - may not exist if user not registered yet
+  identifier String   // email or phone number
+  channel    Channel  // EMAIL or SMS
+  otp        String
+  verified   Boolean  @default(false)
+  attempts   Int      @default(0)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([identifier])
+  @@map("two_factor_otps")
+}
+
+enum Channel {
+  EMAIL
+  SMS
+}
+
+model TwoFactorSettings {
+  id        String               @id @default(uuid())
+  userId    String
+  context   TwoFactorContext
+  enabled   Boolean              @default(true)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, context])
+  @@map("two_factor_settings")
+}
+
+enum TwoFactorContext {
+  LOGIN
+  FORGOT_PASSWORD
+  PROFILE_UPDATE
+  PAYMENT
+  ADMIN_ACTION
 }

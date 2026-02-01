@@ -13,6 +13,7 @@ import { AdmissionsModule } from '@modules/admissions/admissions.module';
 import { UploadModule } from '@modules/upload/upload.module';
 import { UsersModule } from '@modules/users/users.module';
 import { ProfilesModule } from '@modules/profiles/profiles.module';
+import { TwoFactorModule } from '@modules/two-factor/two-factor.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ProfilesModule } from '@modules/profiles/profiles.module';
     }),
     UsersModule,
     ProfilesModule,
+    TwoFactorModule,
     DoctorsModule,
     AppointmentsModule,
     BillingModule,

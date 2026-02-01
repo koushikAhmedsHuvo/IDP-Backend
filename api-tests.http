@@ -153,24 +153,115 @@ Content-Type: {{contentType}}
 ### ===========================================
 
 ### Register a new user
-# POST {{baseUrl}}/auth/register
-# Content-Type: {{contentType}}
-# 
+### Login with 2FA test
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "superadmin@hospital.com",
+  "password": "SuperAdmin@123"
+}
+
+### Verify Login OTP
+POST {{baseUrl}}/auth/login/verify-otp
+Content-Type: {{contentType}}
+
+{
+  "userId": "user-id-from-login-response",
+  "otp": "123456"
+}
+
+### Generic OTP Generation
+POST {{baseUrl}}/two-factor/generate-otp
+Content-Type: {{contentType}}
+
+{
+  "identifier": "superadmin@hospital.com",
+  "channel": "EMAIL",
+  "userId": "user-uuid-here",
+  "context": "LOGIN"
+}
+
+### Generic OTP Verification
+POST {{baseUrl}}/two-factor/verify-otp
+Content-Type: {{contentType}}
+
+{
+  "identifier": "superadmin@hospital.com",
+  "channel": "EMAIL",
+  "otp": "123456",
+  "context": "LOGIN"
+}
+
+#### Expected Response (for LOGIN context):
 # {
-#   "email": "admin@hospital.com",
-#   "password": "SecurePassword123!",
-#   "firstName": "Admin",
-#   "lastName": "User",
-#   "role": "ADMIN"
+#   "success": true,
+#   "message": "OTP verified successfully",
+#   "data": {
+#     "id": "otp-record-id",
+#     "identifier": "superadmin@hospital.com",
+#     "channel": "EMAIL",
+#     "userId": "user-uuid",
+#     "verifiedAt": "2026-02-01T07:10:50.533Z",
+#     "accessToken": "jwt-token-here",
+#     "name": "Super Admin",
+#     "role": "SUPER_ADMIN",
+#     "email": "superadmin@hospital.com"
+#   }
+# }
+
+### Generic OTP Verification - Forgot Password
+POST {{baseUrl}}/two-factor/verify-otp
+Content-Type: {{contentType}}
+
+{
+  "identifier": "user@example.com",
+  "channel": "EMAIL",
+  "otp": "123456",
+  "context": "FORGOT_PASSWORD"
+}
+
+### Generic OTP Verification - Profile Update
+POST {{baseUrl}}/two-factor/verify-otp
+Content-Type: {{contentType}}
+
+{
+  "identifier": "user@example.com",
+  "channel": "EMAIL",
+  "otp": "123456",
+  "context": "PROFILE_UPDATE"
+}
+
+#### Expected Response (for non-LOGIN contexts):
+# {
+#   "success": true,
+#   "message": "OTP verified successfully",
+#   "data": {
+#     "id": "otp-record-id",
+#     "identifier": "user@example.com",
+#     "channel": "EMAIL",
+#     "userId": "user-uuid",
+#     "verifiedAt": "2026-02-01T07:10:50.533Z"
+#   }
 # }
 
 ### Login
-# POST {{baseUrl}}/auth/login
-# Content-Type: {{contentType}}
-# 
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "superadmin@hospital.com",
+  "password": "SuperAdmin@123"
+}
+
+#### Expected Response (when 2FA is enabled):
 # {
-#   "email": "admin@hospital.com",
-#   "password": "SecurePassword123!"
+#   "message": "OTP sent to your email for login verification",
+#   "requiresOtp": true,
+#   "userId": "user-uuid",
+#   "identifier": "superadmin@hospital.com",
+#   "channel": "EMAIL",
+#   "context": "LOGIN"
 # }
 
 ### Refresh token

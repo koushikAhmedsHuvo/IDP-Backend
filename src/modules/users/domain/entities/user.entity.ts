@@ -113,6 +113,11 @@ export class User extends BaseEntity {
     this.props.updatedAt = new Date();
   }
 
+  updatePassword(newPassword: string): void {
+    (this.props as any).password = newPassword;
+    this.props.updatedAt = new Date();
+  }
+
   canCreateAdmin(): boolean {
     return this.role === UserRole.SUPER_ADMIN;
   }

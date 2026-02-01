@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { UsersController } from './presentation/http/users.controller';
+import { ForgotController } from './presentation/http/forgot.controller';
 import { CreateAdminUseCase } from './application/use-cases/create-admin.use-case';
 import { CreateDoctorUseCase } from './application/use-cases/create-doctor.use-case';
 import { CreateWardboyUseCase } from './application/use-cases/create-wardboy.use-case';
@@ -16,9 +17,13 @@ import { USER_REPOSITORY } from './domain/repositories/user.repository.interface
 import { DOCTOR_PROFILE_REPOSITORY } from './domain/repositories/doctor-profile.repository.interface';
 import { WARDBOY_PROFILE_REPOSITORY } from './domain/repositories/wardboy-profile.repository.interface';
 import { PrismaService } from 'src/shared/infrastructure/database/prisma.service';
+import { TwoFactorModule } from '../two-factor/two-factor.module';
+import { StartForgotPasswordUseCase } from './application/use-cases/start-forgot-password.use-case';
+import { VerifyForgotPasswordUseCase } from './application/use-cases/verify-forgot-password.use-case';
+import { ResetPasswordUseCase } from './application/use-cases/reset-password.use-case';
 
 @Module({
-  controllers: [UsersController],
+  controllers: [UsersController, ForgotController],
   providers: [
     // Use Cases
     CreateAdminUseCase,
@@ -47,7 +52,12 @@ import { PrismaService } from 'src/shared/infrastructure/database/prisma.service
     
     // Services
     PrismaService,
+    // Forgot-password
+    StartForgotPasswordUseCase,
+    VerifyForgotPasswordUseCase,
+    ResetPasswordUseCase,
   ],
+  imports: [forwardRef(() => TwoFactorModule)],
   exports: [USER_REPOSITORY, DOCTOR_PROFILE_REPOSITORY, WARDBOY_PROFILE_REPOSITORY],
 })
 export class UsersModule {}
