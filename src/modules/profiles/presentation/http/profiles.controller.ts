@@ -9,8 +9,12 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateProfileDto } from '../../application/dtos/create-profile.dto';
 import { UpdateProfileDto } from '../../application/dtos/update-profile.dto';
 import { ProfileResponseDto } from '../../application/dtos/profile-response.dto';
@@ -23,6 +27,7 @@ import { DeleteProfileUseCase } from '../../application/use-cases/delete-profile
 import { CurrentUser } from 'src/modules/users/presentation/http/decorators/current-user.decorator';
 import { RolesGuard } from 'src/modules/users/presentation/http/guards/roles.guard';
 import { AuthGuard } from 'src/shared/presentation/guards/auth.guard';
+import { UploadService } from '../../../upload/infrastructure/upload.service';
 
 @ApiTags('Profiles')
 @Controller('profiles')
@@ -35,6 +40,7 @@ export class ProfilesController {
     private readonly getProfileByUserIdUseCase: GetProfileByUserIdUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
     private readonly deleteProfileUseCase: DeleteProfileUseCase,
+    private readonly uploadService: UploadService,
   ) {}
 
   @Post()
@@ -120,5 +126,37 @@ export class ProfilesController {
       profileId: id,
       requesterId: userId,
     });
+  }
+
+  @Post('upload-avatar')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Upload profile avatar' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Avatar uploaded successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request - invalid file' })
+  async uploadAvatar(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<{ avatarUrl: string }> {
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('Only image files are allowed');
+    }
+
+    const avatarUrl = await this.uploadService.saveFile(file);
+    return { avatarUrl };
   }
 }

@@ -8,8 +8,10 @@ import { GetAllAdmissionsUseCase } from './application/use-cases/get-all-admissi
 import { AdmissionRepository } from './infrastructure/persistence/admission.repository';
 import { ADMISSION_REPOSITORY } from './domain/repositories/admission.repository.interface';
 import { PrismaService } from 'src/shared/infrastructure/database/prisma.service';
+import { UploadModule } from '../upload/upload.module';
 
 @Module({
+  imports: [UploadModule],
   controllers: [AdmissionsController],
   providers: [
     {

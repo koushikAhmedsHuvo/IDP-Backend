@@ -8,8 +8,10 @@ import { DeleteProfileUseCase } from './application/use-cases/delete-profile.use
 import { ProfileRepository } from './infrastructure/persistence/profile.repository';
 import { PROFILE_REPOSITORY } from './domain/repositories/profile.repository.interface';
 import { PrismaService } from 'src/shared/infrastructure/database/prisma.service';
+import { UploadModule } from '../upload/upload.module';
 
 @Module({
+  imports: [UploadModule],
   controllers: [ProfilesController],
   providers: [
     // Use Cases

@@ -10,6 +10,9 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -18,7 +21,10 @@ import {
   ApiBearerAuth,
   ApiParam,
   ApiQuery,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { RolesGuard } from '../../../users/presentation/http/guards/roles.guard';
 import { Roles } from '../../../users/presentation/http/decorators/roles.decorator';
 import { UserRole } from '../../../users/domain/entities/user.entity';
@@ -30,6 +36,7 @@ import { GetAllAdmissionsUseCase } from '../../application/use-cases/get-all-adm
 import { CreateAdmissionDto } from '../../application/dtos/create-admission.dto';
 import { UpdateAdmissionDto } from '../../application/dtos/update-admission.dto';
 import { AdmissionResponseDto } from '../../application/dtos/admission-response.dto';
+import { UploadService } from '../../../upload/infrastructure/upload.service';
 
 @ApiTags('Admissions')
 @ApiBearerAuth()
@@ -42,6 +49,7 @@ export class AdmissionsController {
     private readonly updateAdmissionUseCase: UpdateAdmissionUseCase,
     private readonly deleteAdmissionUseCase: DeleteAdmissionUseCase,
     private readonly getAllAdmissionsUseCase: GetAllAdmissionsUseCase,
+    private readonly uploadService: UploadService,
   ) {}
 
   @Post()
@@ -267,5 +275,71 @@ export class AdmissionsController {
   })
   async delete(@Param('id') id: string): Promise<void> {
     await this.deleteAdmissionUseCase.execute({ admissionId: id });
+  }
+
+  @Post('upload-nid-front')
+  @Roles(UserRole.ADMIN, UserRole.DOCTOR, UserRole.WARD_BOY)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Upload NID front image' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'NID front image uploaded successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request - invalid file' })
+  async uploadNidFront(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<{ imageUrl: string }> {
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('Only image files are allowed');
+    }
+
+    const imageUrl = await this.uploadService.saveFile(file);
+    return { imageUrl };
+  }
+
+  @Post('upload-nid-back')
+  @Roles(UserRole.ADMIN, UserRole.DOCTOR, UserRole.WARD_BOY)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Upload NID back image' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'NID back image uploaded successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request - invalid file' })
+  async uploadNidBack(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<{ imageUrl: string }> {
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('Only image files are allowed');
+    }
+
+    const imageUrl = await this.uploadService.saveFile(file);
+    return { imageUrl };
   }
 }

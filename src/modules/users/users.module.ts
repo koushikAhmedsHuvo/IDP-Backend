@@ -13,13 +13,14 @@ import { DeleteUserUseCase } from './application/use-cases/delete-user.use-case'
 import { UserRepository } from './infrastructure/persistence/user.repository';
 import { DoctorProfileRepository } from './infrastructure/persistence/doctor-profile.repository';
 import { WardboyProfileRepository } from './infrastructure/persistence/wardboy-profile.repository';
+import { PasswordResetTokenRepository } from './infrastructure/persistence/password-reset-token.repository';
 import { USER_REPOSITORY } from './domain/repositories/user.repository.interface';
 import { DOCTOR_PROFILE_REPOSITORY } from './domain/repositories/doctor-profile.repository.interface';
 import { WARDBOY_PROFILE_REPOSITORY } from './domain/repositories/wardboy-profile.repository.interface';
+import { PASSWORD_RESET_TOKEN_REPOSITORY } from './domain/repositories/password-reset-token.repository.interface';
 import { PrismaService } from 'src/shared/infrastructure/database/prisma.service';
 import { TwoFactorModule } from '../two-factor/two-factor.module';
 import { StartForgotPasswordUseCase } from './application/use-cases/start-forgot-password.use-case';
-import { VerifyForgotPasswordUseCase } from './application/use-cases/verify-forgot-password.use-case';
 import { ResetPasswordUseCase } from './application/use-cases/reset-password.use-case';
 
 @Module({
@@ -49,15 +50,18 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password.use
       provide: WARDBOY_PROFILE_REPOSITORY,
       useClass: WardboyProfileRepository,
     },
+    {
+      provide: PASSWORD_RESET_TOKEN_REPOSITORY,
+      useClass: PasswordResetTokenRepository,
+    },
     
     // Services
     PrismaService,
     // Forgot-password
     StartForgotPasswordUseCase,
-    VerifyForgotPasswordUseCase,
     ResetPasswordUseCase,
   ],
   imports: [forwardRef(() => TwoFactorModule)],
-  exports: [USER_REPOSITORY, DOCTOR_PROFILE_REPOSITORY, WARDBOY_PROFILE_REPOSITORY],
+  exports: [USER_REPOSITORY, DOCTOR_PROFILE_REPOSITORY, WARDBOY_PROFILE_REPOSITORY, PASSWORD_RESET_TOKEN_REPOSITORY],
 })
 export class UsersModule {}

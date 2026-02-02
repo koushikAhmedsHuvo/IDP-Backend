@@ -41,6 +41,8 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
     "multer": "^1.4.4",
+    "cloudinary": "^1.32.0",
+    "streamifier": "^0.1.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",

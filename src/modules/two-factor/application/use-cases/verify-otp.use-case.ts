@@ -3,13 +3,16 @@ import { TwoFactorService } from '../../two-factor.service';
 import { VerifyOtpDto } from '../dtos/verify-otp.dto';
 import { Channel, TwoFactorContext } from '@prisma/client';
 import { IUserRepository, USER_REPOSITORY } from '../../../users/domain/repositories/user.repository.interface';
+import { IPasswordResetTokenRepository, PASSWORD_RESET_TOKEN_REPOSITORY } from '../../../users/domain/repositories/password-reset-token.repository.interface';
 import { JwtService } from '@nestjs/jwt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class VerifyOtpUseCase {
   constructor(
     private readonly twoFactorService: TwoFactorService,
     @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
+    @Inject(PASSWORD_RESET_TOKEN_REPOSITORY) private readonly resetTokenRepo: IPasswordResetTokenRepository,
     private readonly jwtService: JwtService,
   ) {}
 
@@ -44,6 +47,34 @@ export class VerifyOtpUseCase {
         response.data.name = user.fullName;
         response.data.role = user.role;
         response.data.email = user.email.value;
+      }
+    }
+
+    // If context is FORGOT_PASSWORD, generate a secure reset token
+    if (dto.context === TwoFactorContext.FORGOT_PASSWORD) {
+      // Find user by identifier
+      let user = null;
+      if (dto.identifier.includes('@')) {
+        user = await this.userRepository.findByEmail(dto.identifier, false);
+      } else {
+        user = await this.userRepository.findByPhoneNumber(dto.identifier, false);
+      }
+
+      if (user) {
+        // Generate cryptographically secure reset token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+        // Store reset token in database
+        await this.resetTokenRepo.create({
+          userId: user.id,
+          token: resetToken,
+          expiresAt,
+        });
+
+        response.data.resetToken = resetToken;
+        response.data.resetTokenExpiresAt = expiresAt;
+        response.message = 'OTP verified successfully. Use the reset token to reset your password.';
       }
     }
 

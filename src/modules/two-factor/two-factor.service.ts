@@ -22,22 +22,28 @@ export class TwoFactorService {
   }
 
   async isEnabled(userId: string, context: TwoFactorContext): Promise<boolean> {
-    // FORGOT_PASSWORD is always mandatory
-    if (context === TwoFactorContext.FORGOT_PASSWORD) return true;
-
     const setting = await this.settingsRepo.findByUserAndContext(userId, context);
-    // Default to enabled if no setting exists
-    return setting ? setting.enabled : true;
+    // Default to false if no setting exists (2FA disabled by default)
+    return setting ? setting.enabled : false;
   }
 
   async generateAndSend(identifier: string, channel: Channel, userId?: string, context?: TwoFactorContext) {
     this.logger.log(`Generating OTP for identifier: ${identifier}, channel: ${channel}, userId: ${userId}, context: ${context}`);
 
     // Check if 2FA is enabled for this context (if userId and context provided)
-    if (userId && context && context !== TwoFactorContext.FORGOT_PASSWORD) {
+    // For FORGOT_PASSWORD, check if enabled and only send if enabled
+    if (userId && context) {
       const enabled = await this.isEnabled(userId, context);
       this.logger.log(`2FA enabled for user ${userId} and context ${context}: ${enabled}`);
-      if (!enabled) {
+      
+      // For FORGOT_PASSWORD, if not enabled, don't send OTP
+      if (context === TwoFactorContext.FORGOT_PASSWORD && !enabled) {
+        this.logger.log(`2FA disabled for FORGOT_PASSWORD context, skipping OTP generation`);
+        return; // Don't send OTP if 2FA is disabled for forgot password
+      }
+      
+      // For other contexts, throw error if disabled
+      if (context !== TwoFactorContext.FORGOT_PASSWORD && !enabled) {
         throw new BadRequestException('2FA is disabled for this context');
       }
     }

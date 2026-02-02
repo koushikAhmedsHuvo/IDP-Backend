@@ -43,6 +43,12 @@ import { TwoFactorSettingsController } from './presentation/http/two-factor-sett
     NodemailerEmailProvider,
     TextbeltSmsProvider,
   ],
-  exports: [GenerateOtpUseCase, VerifyOtpUseCase, TwoFactorService],
+  exports: [
+    GenerateOtpUseCase,
+    VerifyOtpUseCase,
+    TwoFactorService,
+    TWO_FACTOR_REPOSITORY,
+    TWO_FACTOR_SETTINGS_REPOSITORY,
+  ],
 })
 export class TwoFactorModule {}

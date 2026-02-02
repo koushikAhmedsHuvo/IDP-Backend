@@ -9,11 +9,6 @@ export class UpdateTwoFactorSettingUseCase {
   ) {}
 
   async execute(userId: string, context: string, enabled: boolean) {
-    // Prevent disabling FORGOT_PASSWORD context
-    if (context === TwoFactorContext.FORGOT_PASSWORD) {
-      throw new BadRequestException('Cannot disable 2FA for forgot password');
-    }
-
     const contextEnum = TwoFactorContext[context as keyof typeof TwoFactorContext];
     if (!contextEnum) {
       throw new BadRequestException('Invalid context');
