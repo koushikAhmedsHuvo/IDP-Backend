@@ -53,7 +53,7 @@ export class VerifyOtpUseCase {
     // If context is FORGOT_PASSWORD, generate a secure reset token
     if (dto.context === TwoFactorContext.FORGOT_PASSWORD) {
       // Find user by identifier
-      let user = null;
+      let user: Awaited<ReturnType<typeof this.userRepository.findByEmail>> = null;
       if (dto.identifier.includes('@')) {
         user = await this.userRepository.findByEmail(dto.identifier, false);
       } else {
